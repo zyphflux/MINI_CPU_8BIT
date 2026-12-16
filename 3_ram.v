@@ -12,7 +12,7 @@ module ram_16x8 (
 
     
     initial begin
-        // Fill all 16 slots with NOP (0000_0000) first
+       
         for (i = 0; i < 16; i = i + 1)
             mem[i] = 8'b0000_0000;
 
@@ -23,18 +23,18 @@ module ram_16x8 (
         mem[2]  = 8'b1110_0000; // 1110 (OUT) | 0000 (unused)  -> Display A (42)
         mem[3]  = 8'b1111_0000; // 1111 (HLT) | 0000 (unused)  -> Stop CPU
 
-        // Data section (8-bit binary numbers)
+        
         mem[14] = 8'b0000_1110; // 14 in binary
         mem[15] = 8'b0001_1100; // 28 in binary
     end
 
-    // Synchronous write (writes on rising clock edge when write_en = 1)
+    // Synchronous write 
     always @(posedge clk) begin
         if (write_en)
             mem[addr] <= data_in;
     end
 
-    // Asynchronous read (immediately outputs whatever is at 'addr')
+    // Asynchronous read 
     assign data_out = mem[addr];
 
 endmodule
