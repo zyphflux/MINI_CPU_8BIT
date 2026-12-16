@@ -5,7 +5,7 @@ module control_unit (
     input  wire       zero_flag,    // 1 = ALU result is 0 (for JZ)
     input  wire       carry_flag,   // 1 = ALU produced carry/borrow (for JC)
 
-    // Control signals sent to the rest of the CPU
+   
     output reg        pc_inc,       // 1 = Increment PC (PC + 1)
     output reg        pc_load,      // 1 = Jump PC to operand (JMP/JC/JZ)
     output reg        ir_load,      // 1 = Latch RAM output into Instruction Register
@@ -18,9 +18,7 @@ module control_unit (
     output reg        halted        // 1 = CPU stopped (HLT)
 );
 
-    // ---------------------------------------------------------
-    // 1. FSM States (T-states)
-    // ---------------------------------------------------------
+   
     localparam S_FETCH_ADDR = 3'b000, // T0: Put PC on RAM address bus
                S_FETCH_INST = 3'b001, // T1: Load IR from RAM, increment PC
                S_DECODE     = 3'b010, // T2: Switch RAM addr to operand if needed
@@ -29,9 +27,7 @@ module control_unit (
 
     reg [2:0] state, next_state;
 
-    // ---------------------------------------------------------
-    // 2. SAP-1+ Opcodes (4-bit binary)
-    // ---------------------------------------------------------
+
     localparam OP_NOP = 4'b0000,
                OP_LDA = 4'b0001,
                OP_ADD = 4'b0010,
@@ -47,9 +43,7 @@ module control_unit (
                OP_OUT = 4'b1110,
                OP_HLT = 4'b1111;
 
-    // ---------------------------------------------------------
-    // 3. State Register (Sequential)
-    // ---------------------------------------------------------
+   
     always @(posedge clk or posedge reset) begin
         if (reset)
             state <= S_FETCH_ADDR;
@@ -57,9 +51,7 @@ module control_unit (
             state <= next_state;
     end
 
-    // ---------------------------------------------------------
-    // 4. Next-State Logic (Combinational)
-    // ---------------------------------------------------------
+    
     always @(*) begin
         case (state)
             S_FETCH_ADDR: next_state = S_FETCH_INST;
@@ -71,16 +63,13 @@ module control_unit (
                 else
                     next_state = S_FETCH_ADDR;
             end
-            S_HALT:       next_state = S_HALT; // Stay halted until reset
+            S_HALT:       next_state = S_HALT; 
             default:      next_state = S_FETCH_ADDR;
         endcase
     end
 
-    // ---------------------------------------------------------
-    // 5. Control Signal Outputs (Combinational)
-    // ---------------------------------------------------------
     always @(*) begin
-        // Default: turn ALL control signals OFF (0) to prevent latches
+        //  turn ALL control signals OFF  to prevent latches
         pc_inc      = 1'b0;
         pc_load     = 1'b0;
         ir_load     = 1'b0;
